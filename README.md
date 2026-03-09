@@ -307,4 +307,4 @@ This project is open source and available under the [MIT License](LICENSE).
 
 ## 👤 Author
 
-Built with ❤️ as a Machine Learning portfolio project.
+Built with ❤️ as a Machine Learning project.
