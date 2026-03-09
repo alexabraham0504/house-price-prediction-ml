@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>House Price Prediction System</title>
+    <meta name="description"
+        content="Predict house prices using Machine Learning. Enter property details and get instant price estimates powered by a Linear Regression model.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <style>
+        /* ════════════════════════════════════════════
+           CSS RESET & CUSTOM PROPERTIES
+           ════════════════════════════════════════════ */
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #06060f;
+            --bg-secondary: #0c0c1d;
+            --bg-card: rgba(15, 15, 35, 0.7);
+            --bg-card-hover: rgba(20, 20, 50, 0.8);
+            --bg-input: rgba(20, 20, 50, 0.6);
+            --border-primary: rgba(120, 80, 255, 0.2);
+            --border-glow: rgba(120, 80, 255, 0.5);
+            --accent-primary: #7c4dff;
+            --accent-secondary: #536dfe;
+            --accent-gradient: linear-gradient(135deg, #7c4dff 0%, #536dfe 50%, #448aff 100%);
+            --accent-glow: 0 0 30px rgba(124, 77, 255, 0.3);
+            --success-color: #00e676;
+            --success-glow: 0 0 30px rgba(0, 230, 118, 0.2);
+            --error-color: #ff5252;
+            --text-primary: #e8e8ff;
+            --text-secondary: #a0a0cc;
+            --text-muted: #6a6a99;
+            --font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            --radius-sm: 10px;
+            --radius-md: 16px;
+            --radius-lg: 24px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* ════════════════════════════════════════════
+           BODY & BACKGROUND
+           ════════════════════════════════════════════ */
+        body {
+            font-family: var(--font-family);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Animated gradient background orbs */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -200px;
+            left: -200px;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(124, 77, 255, 0.12) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: floatOrb1 15s ease-in-out infinite;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            bottom: -200px;
+            right: -200px;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(83, 109, 254, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: floatOrb2 18s ease-in-out infinite;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        @keyframes floatOrb1 {
+
+            0%,
+            100% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            33% {
+                transform: translate(100px, 80px) scale(1.1);
+            }
+
+            66% {
+                transform: translate(-50px, 120px) scale(0.95);
+            }
+        }
+
+        @keyframes floatOrb2 {
+
+            0%,
+            100% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            33% {
+                transform: translate(-80px, -60px) scale(1.05);
+            }
+
+            66% {
+                transform: translate(60px, -100px) scale(0.9);
+            }
+        }
+
+        /* ════════════════════════════════════════════
+           GRID OVERLAY
+           ════════════════════════════════════════════ */
+        .grid-overlay {
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(120, 80, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(120, 80, 255, 0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* ════════════════════════════════════════════
+           LAYOUT
+           ════════════════════════════════════════════ */
+        .page-wrapper {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ════════════════════════════════════════════
+           NAVBAR
+           ════════════════════════════════════════════ */
+        .navbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 40px;
+            background: rgba(6, 6, 15, 0.8);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-primary);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .navbar-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--accent-gradient);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            box-shadow: var(--accent-glow);
+        }
+
+        .navbar-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.3px;
+        }
+
+        .navbar-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            background: rgba(0, 230, 118, 0.1);
+            color: var(--success-color);
+            border: 1px solid rgba(0, 230, 118, 0.2);
+        }
+
+        /* ════════════════════════════════════════════
+           MAIN CONTENT
+           ════════════════════════════════════════════ */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 50px 20px 80px;
+        }
+
+        /* Hero header */
+        .hero {
+            text-align: center;
+            margin-bottom: 50px;
+            max-width: 650px;
+        }
+
+        .hero-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 16px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--accent-primary);
+            background: rgba(124, 77, 255, 0.08);
+            border: 1px solid rgba(124, 77, 255, 0.15);
+            margin-bottom: 20px;
+        }
+
+        .hero-tag .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent-primary);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.5;
+                transform: scale(0.8);
+            }
+        }
+
+        .hero h1 {
+            font-size: clamp(32px, 5vw, 48px);
+            font-weight: 900;
+            line-height: 1.15;
+            letter-spacing: -1.5px;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, #ffffff 0%, #c0c0ff 50%, #7c4dff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 16px;
+            color: var(--text-secondary);
+            line-height: 1.7;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        /* ════════════════════════════════════════════
+           PREDICTION CARD
+           ════════════════════════════════════════════ */
+        .prediction-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            max-width: 900px;
+            width: 100%;
+        }
+
+        .card {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border-primary);
+            border-radius: var(--radius-lg);
+            padding: 36px;
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            border-color: var(--border-glow);
+            box-shadow: 0 8px 40px rgba(124, 77, 255, 0.08);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 28px;
+        }
+
+        .card-header-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .card-header-icon.input-icon {
+            background: rgba(124, 77, 255, 0.12);
+            border: 1px solid rgba(124, 77, 255, 0.2);
+        }
+
+        .card-header-icon.output-icon {
+            background: rgba(0, 230, 118, 0.1);
+            border: 1px solid rgba(0, 230, 118, 0.2);
+        }
+
+        .card-header h2 {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+
+        .card-header span {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* ════════════════════════════════════════════
+           FORM INPUTS
+           ════════════════════════════════════════════ */
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        .form-label {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .form-label label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            letter-spacing: 0.3px;
+        }
+
+        .form-label .hint {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper .input-icon-left {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 16px;
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px 16px 14px 44px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-primary);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            font-family: var(--font-family);
+            font-size: 15px;
+            font-weight: 500;
+            transition: var(--transition);
+            outline: none;
+        }
+
+        .form-input::placeholder {
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        .form-input:focus {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(124, 77, 255, 0.1), 0 0 20px rgba(124, 77, 255, 0.08);
+            background: rgba(25, 25, 55, 0.8);
+        }
+
+        .form-input:hover:not(:focus) {
+            border-color: rgba(120, 80, 255, 0.35);
+        }
+
+        /* ════════════════════════════════════════════
+           PREDICT BUTTON
+           ════════════════════════════════════════════ */
+        .btn-predict {
+            width: 100%;
+            padding: 16px 24px;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-family: var(--font-family);
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            margin-top: 6px;
+            background: var(--accent-gradient);
+            color: #fff;
+            box-shadow: 0 4px 20px rgba(124, 77, 255, 0.3);
+        }
+
+        .btn-predict:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(124, 77, 255, 0.45);
+        }
+
+        .btn-predict:active {
+            transform: translateY(0);
+        }
+
+        .btn-predict.loading {
+            pointer-events: none;
+            opacity: 0.85;
+        }
+
+        .btn-predict .btn-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        /* Shimmer effect */
+        .btn-predict::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn-predict:hover::after {
+            left: 100%;
+        }
+
+        /* Spinner */
+        .spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 2.5px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+
+        .btn-predict.loading .spinner {
+            display: inline-block;
+        }
+
+        .btn-predict.loading .btn-text {
+            display: none;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* ════════════════════════════════════════════
+           RESULT PANEL
+           ════════════════════════════════════════════ */
+        .result-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .result-placeholder {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .result-placeholder .icon-large {
+            font-size: 56px;
+            margin-bottom: 16px;
+            opacity: 0.25;
+        }
+
+        .result-placeholder p {
+            color: var(--text-muted);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* Result display */
+        .result-display {
+            display: none;
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        .result-display.visible {
+            display: block;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .price-label {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .price-value {
+            font-size: clamp(36px, 5vw, 52px);
+            font-weight: 900;
+            letter-spacing: -2px;
+            background: linear-gradient(135deg, #00e676 0%, #69f0ae 50%, #b9f6ca 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 24px;
+            line-height: 1.1;
+        }
+
+        .result-details {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-primary);
+        }
+
+        .detail-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 14px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: var(--radius-sm);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .detail-row .detail-label {
+            font-size: 13px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .detail-row .detail-value {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        /* Error display */
+        .error-display {
+            display: none;
+            padding: 20px;
+            border-radius: var(--radius-sm);
+            background: rgba(255, 82, 82, 0.08);
+            border: 1px solid rgba(255, 82, 82, 0.2);
+            animation: fadeInUp 0.4s ease-out;
+        }
+
+        .error-display.visible {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .error-display .error-icon {
+            font-size: 20px;
+        }
+
+        .error-display .error-text {
+            color: var(--error-color);
+            font-size: 14px;
+            font-weight: 500;
+            line-height: 1.5;
+        }
+
+        /* ════════════════════════════════════════════
+           STATS BAR
+           ════════════════════════════════════════════ */
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            max-width: 900px;
+            width: 100%;
+            margin-top: 30px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border-primary);
+            border-radius: var(--radius-md);
+            padding: 22px 24px;
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            border-color: var(--border-glow);
+            transform: translateY(-3px);
+        }
+
+        .stat-value {
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 4px;
+        }
+
+        .stat-value.purple {
+            color: var(--accent-primary);
+        }
+
+        .stat-value.blue {
+            color: var(--accent-secondary);
+        }
+
+        .stat-value.green {
+            color: var(--success-color);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        /* ════════════════════════════════════════════
+           FOOTER
+           ════════════════════════════════════════════ */
+        .footer {
+            text-align: center;
+            padding: 24px;
+            border-top: 1px solid var(--border-primary);
+            font-size: 12px;
+            color: var(--text-muted);
+            background: rgba(6, 6, 15, 0.6);
+            backdrop-filter: blur(10px);
+        }
+
+        .footer a {
+            color: var(--accent-primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* ════════════════════════════════════════════
+           RESPONSIVE
+           ════════════════════════════════════════════ */
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 14px 20px;
+            }
+
+            .main-content {
+                padding: 30px 16px 60px;
+            }
+
+            .prediction-section {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-bar {
+                grid-template-columns: 1fr;
+            }
+
+            .card {
+                padding: 24px;
+            }
+
+            .hero {
+                margin-bottom: 30px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="grid-overlay"></div>
+
+    <div class="page-wrapper">
+        <!-- ═══════ NAVBAR ═══════ -->
+        <nav class="navbar" id="navbar">
+            <a href="/" class="navbar-brand">
+                <div class="navbar-icon">🏠</div>
+                <span class="navbar-title">House Price Predictor</span>
+            </a>
+            <div class="navbar-badge" id="api-status">● Model Active</div>
+        </nav>
+
+        <!-- ═══════ MAIN ═══════ -->
+        <main class="main-content">
+            <!-- Hero -->
+            <section class="hero">
+                <div class="hero-tag">
+                    <span class="dot"></span>
+                    Machine Learning Powered
+                </div>
+                <h1>Predict House Prices Instantly</h1>
+                <p>Enter your property details below and our trained Linear Regression model will estimate the market
+                    price in real time.</p>
+            </section>
+
+            <!-- Prediction Cards -->
+            <div class="prediction-section">
+
+                <!-- Input Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-header-icon input-icon">📝</div>
+                        <div>
+                            <h2>Property Details</h2>
+                            <span>Enter the features below</span>
+                        </div>
+                    </div>
+
+                    <form id="prediction-form" autocomplete="off">
+                        <div class="form-group">
+                            <div class="form-label">
+                                <label for="rooms">Number of Rooms</label>
+                                <span class="hint">1 – 10</span>
+                            </div>
+                            <div class="input-wrapper">
+                                <span class="input-icon-left">🛏️</span>
+                                <input type="number" id="rooms" class="form-input" placeholder="e.g. 4" min="1" max="10"
+                                    step="1" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="form-label">
+                                <label for="area">House Area (sq ft)</label>
+                                <span class="hint">500 – 5000</span>
+                            </div>
+                            <div class="input-wrapper">
+                                <span class="input-icon-left">📐</span>
+                                <input type="number" id="area" class="form-input" placeholder="e.g. 2000" min="500"
+                                    max="5000" step="50" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="form-label">
+                                <label for="location_factor">Location Factor</label>
+                                <span class="hint">1 – 10</span>
+                            </div>
+                            <div class="input-wrapper">
+                                <span class="input-icon-left">📍</span>
+                                <input type="number" id="location_factor" class="form-input" placeholder="e.g. 8"
+                                    min="1" max="10" step="1" required>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-predict" id="predict-btn">
+                            <span class="btn-content">
+                                <span class="btn-text">⚡ Predict Price</span>
+                                <span class="spinner"></span>
+                            </span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Result Card -->
+                <div class="card result-card">
+                    <div class="card-header">
+                        <div class="card-header-icon output-icon">💰</div>
+                        <div>
+                            <h2>Prediction Result</h2>
+                            <span>Estimated market price</span>
+                        </div>
+                    </div>
+
+                    <!-- Placeholder state -->
+                    <div class="result-placeholder" id="result-placeholder">
+                        <div class="icon-large">🏡</div>
+                        <p>Fill in the property details and click<br><strong>"Predict Price"</strong> to see the result.
+                        </p>
+                    </div>
+
+                    <!-- Success result -->
+                    <div class="result-display" id="result-display">
+                        <div class="price-label">Estimated Price</div>
+                        <div class="price-value" id="price-value">₹0.00</div>
+
+                        <div class="result-details">
+                            <div class="detail-row">
+                                <span class="detail-label">🛏️ Rooms</span>
+                                <span class="detail-value" id="res-rooms">—</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">📐 Area</span>
+                                <span class="detail-value" id="res-area">—</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">📍 Location</span>
+                                <span class="detail-value" id="res-location">—</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">🤖 Model</span>
+                                <span class="detail-value" id="res-model">—</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Error result -->
+                    <div class="error-display" id="error-display">
+                        <div class="error-icon">⚠️</div>
+                        <div class="error-text" id="error-text">Something went wrong.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats-bar">
+                <div class="stat-card">
+                    <div class="stat-value purple">100</div>
+                    <div class="stat-label">Training Samples</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value blue">3</div>
+                    <div class="stat-label">Input Features</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value green">99%+</div>
+                    <div class="stat-label">R² Accuracy</div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            Built with <a href="https://scikit-learn.org" target="_blank">Scikit-learn</a> &
+            <a href="https://flask.palletsprojects.com" target="_blank">Flask</a>
+            &nbsp;·&nbsp; House Price Prediction System &copy; 2026
+        </footer>
+    </div>
+
+    <!-- ═══════ JAVASCRIPT ═══════ -->
+    <script>
+        const form = document.getElementById('prediction-form');
+        const btn = document.getElementById('predict-btn');
+        const resultPlaceholder = document.getElementById('result-placeholder');
+        const resultDisplay = document.getElementById('result-display');
+        const errorDisplay = document.getElementById('error-display');
+
+        // Format number with commas
+        function formatCurrency(num) {
+            return '₹' + Number(num).toLocaleString('en-IN', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+
+        // Animated counter
+        function animatePrice(target) {
+            const priceEl = document.getElementById('price-value');
+            const duration = 800;
+            const startTime = performance.now();
+            const startVal = 0;
+
+            function update(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                // Ease-out cubic
+                const eased = 1 - Math.pow(1 - progress, 3);
+                const current = startVal + (target - startVal) * eased;
+                priceEl.textContent = formatCurrency(current);
+
+                if (progress < 1) {
+                    requestAnimationFrame(update);
+                }
+            }
+
+            requestAnimationFrame(update);
+        }
+
+        // Show result
+        function showResult(data) {
+            resultPlaceholder.style.display = 'none';
+            errorDisplay.classList.remove('visible');
+            resultDisplay.classList.remove('visible');
+
+            // Force reflow for new animation
+            void resultDisplay.offsetWidth;
+            resultDisplay.classList.add('visible');
+
+            animatePrice(data.predicted_price);
+            document.getElementById('res-rooms').textContent = data.input_features.rooms;
+            document.getElementById('res-area').textContent = data.input_features.area + ' sq ft';
+            document.getElementById('res-location').textContent = data.input_features.location_factor + ' / 10';
+            document.getElementById('res-model').textContent = data.model;
+        }
+
+        // Show error
+        function showError(message) {
+            resultPlaceholder.style.display = 'none';
+            resultDisplay.classList.remove('visible');
+            errorDisplay.classList.remove('visible');
+
+            void errorDisplay.offsetWidth;
+            document.getElementById('error-text').textContent = message;
+            errorDisplay.classList.add('visible');
+        }
+
+        // Form submit
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const rooms = parseFloat(document.getElementById('rooms').value);
+            const area = parseFloat(document.getElementById('area').value);
+            const locationFactor = parseFloat(document.getElementById('location_factor').value);
+
+            if (!rooms || !area || !locationFactor) {
+                showError('Please fill in all fields with valid numbers.');
+                return;
+            }
+
+            // Set loading state
+            btn.classList.add('loading');
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        rooms: rooms,
+                        area: area,
+                        location_factor: locationFactor
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.status === 'success') {
+                    showResult(data);
+                } else {
+                    showError(data.message || 'Prediction failed. Please try again.');
+                }
+            } catch (err) {
+                showError('Could not connect to the API. Make sure the server is running.');
+            } finally {
+                btn.classList.remove('loading');
+            }
+        });
+
+        // Health check on load
+        async function checkHealth() {
+            const badge = document.getElementById('api-status');
+            try {
+                const res = await fetch('/health');
+                const data = await res.json();
+                if (data.status === 'healthy') {
+                    badge.textContent = '● Model Active';
+                    badge.style.color = '#00e676';
+                    badge.style.borderColor = 'rgba(0, 230, 118, 0.2)';
+                    badge.style.background = 'rgba(0, 230, 118, 0.1)';
+                }
+            } catch {
+                badge.textContent = '● Offline';
+                badge.style.color = '#ff5252';
+                badge.style.borderColor = 'rgba(255, 82, 82, 0.2)';
+                badge.style.background = 'rgba(255, 82, 82, 0.1)';
+            }
+        }
+
+        checkHealth();
+    </script>
+</body>
+
+</html>
